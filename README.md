@@ -33,9 +33,11 @@ Die Web-Oberfläche (Server/Templates) folgt in einem späteren Schritt.
 |---|---|---|---|
 | 01 | Erkennung + Tracking: YOLO + ByteTrack (Dummy-/Beispieldaten) | Video-Demo läuft durch | umgesetzt (Pipeline + E2E-Demo; Lauf mit echtem Modell offen) |
 | 02 | Fine-Tuning eines eigenen Modells auf Fußballdaten | Trainings-Log + Metriken | umgesetzt (60 Epochen, Metriken publiziert; Datensatz/Gewichte privat) |
-| 03 | Export nach TensorRT (FP16 / INT8), Variantenvergleich | Benchmark-Tabelle | teilweise (Export-Skript + COCO-Vergleich in `bench/`) |
-| 04 | `bench/`: reproduzierbare Benchmarks (FPS, Latenz, Speicher, Leistungsaufnahme) | Ergebnisse in `bench/results/` | umgesetzt (Harness + COCO/Fußball-Ergebnisse + E2E; Modell-Lauf auf Gerät offen) |
-| 05 | Betrieb: Docker, systemd, Monitoring | Container + Service laufen auf Orin | offen |
+| 03 | Export nach TensorRT (FP16 / INT8), Variantenvergleich | Benchmark-Tabelle | umgesetzt (Genauigkeitsvergleich COCO + Fußball in `bench/results/`) |
+| 04 | `bench/`: reproduzierbare Benchmarks (FPS, Latenz, Speicher, Leistungsaufnahme) | Ergebnisse in `bench/results/` | umgesetzt (Harness + COCO/Fußball-Ergebnisse + E2E-Messungen auf Gerät) |
+| 05 | Betrieb: Docker, systemd, Monitoring | Container + Service laufen auf Orin | teilweise (Docker/systemd-Betrieb im Aufbau) |
+
+Geplant: Smartphone-Version (Android) der Edge-AI-Fußballanalyse in einem separaten Repository (Projekt: football-edge-analytics).
 
 Jeder Schritt als Issue → Branch → PR → Review → Merge → Tag. Keine Modellgewichte, keine echten Daten, IPs oder Zugangsdaten im Repo (siehe `.gitignore`).
 
