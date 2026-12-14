@@ -7,20 +7,40 @@
 
 Spieler- und Ballerkennung in Fußballvideos direkt auf dem Edge-Gerät (NVIDIA Jetson Orin).
 
+## App-Pipeline
+
+`app/` enthält die Verarbeitungskette: Detektion (YOLO/TensorRT oder
+Skript-Demo ohne Gewichte) → ByteTrack-Tracking → Kamera-Bewegungskorrektur
+→ Metriken (Distanz, Speed-Fenster, Ballbesitz, Pässe, Schüsse, Zonen)
+→ annotiertes Video + JSON-Report. Der Demo-Modus läuft komplett ohne
+Modellgewichte und ist in CI als E2E-Test verdrahtet:
+
+Voraussetzungen: Python 3.11+ (CI nutzt 3.12) und `ffmpeg` als
+Systempaket (`apt-get install ffmpeg`), Python-Abhängigkeiten per
+`requirements.txt`. Ultralytics/Gewichte werden für den Demo-Modus
+nicht gebraucht.
+
+```bash
+pip install -r requirements.txt
+python3 -m bench.e2e --demo --out /tmp/e2e.json
+```
+
+Die Web-Oberfläche (Server/Templates) folgt in einem späteren Schritt.
+
 ## Roadmap
 
 | # | Schritt | Nachweis | Status |
 |---|---|---|---|
-| 01 | Erkennung + Tracking: YOLO + ByteTrack (Dummy-/Beispieldaten) | Video-Demo läuft durch | offen |
+| 01 | Erkennung + Tracking: YOLO + ByteTrack (Dummy-/Beispieldaten) | Video-Demo läuft durch | umgesetzt (Pipeline + E2E-Demo; Lauf mit echtem Modell offen) |
 | 02 | Fine-Tuning eines eigenen Modells auf Fußballdaten | Trainings-Log + Metriken | offen |
 | 03 | Export nach TensorRT (FP16 / INT8), Variantenvergleich | Benchmark-Tabelle | teilweise (Export-Skript + COCO-Vergleich in `bench/`) |
-| 04 | `bench/`: reproduzierbare Benchmarks (FPS, Latenz, Speicher, Leistungsaufnahme) | Ergebnisse in `bench/results/` | umgesetzt (Harness + COCO-Ergebnisse; E2E offen) |
+| 04 | `bench/`: reproduzierbare Benchmarks (FPS, Latenz, Speicher, Leistungsaufnahme) | Ergebnisse in `bench/results/` | umgesetzt (Harness + COCO + E2E-Demo; Modell-Lauf offen) |
 | 05 | Betrieb: Docker, systemd, Monitoring | Container + Service laufen auf Orin | offen |
 
 Jeder Schritt als Issue → Branch → PR → Review → Merge → Tag. Keine Modellgewichte, keine echten Daten, IPs oder Zugangsdaten im Repo (siehe `.gitignore`).
 
 ## Limitations
-Bench-Harness und COCO-Genauigkeitswerte sind veröffentlicht (`bench/`); App-Pipeline (E2E) und Fine-Tuning-Läufe folgen. Zahlen erscheinen nur mit reproduzierbaren Läufen — publizierte Werte stehen in `bench/results/`.
+Bench-Harness, COCO-Genauigkeitswerte und die App-Pipeline (`app/`, Demo-Modus ohne Gewichte) sind veröffentlicht; Web-UI und Fine-Tuning-Läufe folgen. Zahlen erscheinen nur mit reproduzierbaren Läufen — publizierte Werte stehen in `bench/results/`.
 
 ## Lizenz
 AGPL-3.0 (wegen Ultralytics YOLO).

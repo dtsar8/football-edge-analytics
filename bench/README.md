@@ -48,6 +48,9 @@ python3 bench/accuracy.py --data datasets/coco_val.yaml \
   models/engines/yolo11n_fp16_640.engine models/engines/yolo11n_int8_640.engine \
   --out bench/results/accuracy_coco.json
 
+# E2E-Demo der App-Pipeline ohne Gewichte (braucht ffmpeg + requirements.txt im Repo-Root)
+python3 -m bench.e2e --demo --out /tmp/e2e.json
+
 # Optional: Fine-Tuning (GPU-Maschine/Colab)
 python3 bench/train.py --data datasets/mydata.yaml --model yolov8n.pt --epochs 50
 ```
@@ -81,9 +84,9 @@ CI prüft Logik und Shell-Skripte — echte Benchmarks brauchen das Gerät
 
 ## Grenzen (Limitations)
 
-- `e2e.py` (Decode+Detect+Track über die App-Pipeline) ist **noch nicht**
-  enthalten — sie importiert das Anwendungsmodul und folgt mit dem
-  App-Code-Baustein.
+- `e2e.py` (Decode+Detect+Track über die App-Pipeline) ist enthalten und
+  läuft im Demo-Modus ohne Gewichte (`python3 -m bench.e2e --demo`);
+  der Lauf mit echtem Modell braucht Ultralytics + Gewichte auf dem Gerät.
 - Fine-Tuning-Ergebnisse auf dem privaten Fußball-Datensatz sind noch
   nicht publiziert (Datensatz und Gewichte bleiben aussen vor;
   aggregierte Metriken folgen mit der Beschreibung des Setups).
