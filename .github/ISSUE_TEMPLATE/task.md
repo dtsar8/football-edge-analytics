@@ -1,5 +1,5 @@
 ---
-name: Aufgabe
+name: Schritt
 about: Schritt aus der README-Roadmap (Issue → Branch → PR → Review → Merge → Tag)
 title: ""
 labels: task
