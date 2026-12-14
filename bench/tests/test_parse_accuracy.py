@@ -109,5 +109,38 @@ class TestPublishedResults(unittest.TestCase):
             self.assertGreater(row["inference_ms"], 0)
 
 
+    def test_football_results_well_formed_and_deltas_consistent(self):
+        path = HERE / "results" / "accuracy_football.json"
+        data = json.loads(path.read_text())
+        self.assertEqual(data["data"], "datasets/football/data.yaml")
+        rows = data["rows"]
+        self.assertEqual([r["tag"] for r in rows],
+                         ["pytorch", "trt_fp32", "trt_fp16", "trt_int8"])
+        ref = rows[0]
+        for row in rows:
+            self.assertAlmostEqual(
+                row["d_map50_95_pp"],
+                round(100 * (row["map50_95"] - ref["map50_95"]), 2), places=2)
+            self.assertGreater(row["inference_ms"], 0)
+        # Ball ist die schwächste Klasse (dokumentierte Schwäche, kein Schönreden)
+        self.assertLess(ref["per_class_map50_95"]["ball"], 0.2)
+
+    def test_finetune_csv_last_epoch_and_e2e_files(self):
+        csv_path = HERE / "results" / "finetune_yolo11n_results.csv"
+        with csv_path.open(newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 60)
+        last = rows[-1]
+        self.assertEqual(last["epoch"], "60")
+        self.assertAlmostEqual(float(last["metrics/mAP50(B)"]), 0.77471, places=5)
+
+        for name, fps in (("e2e_football_pytorch.json", 20.24),
+                          ("e2e_football_fp16.json", 26.6)):
+            e2e = json.loads((HERE / "results" / name).read_text())
+            self.assertEqual(e2e["frames"], 1150)
+            self.assertAlmostEqual(e2e["fps_e2e"], fps, places=2)
+            self.assertLessEqual(e2e["ball_frame_ratio"], 0.01)
+
+
 if __name__ == "__main__":
     unittest.main()
