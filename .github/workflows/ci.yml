@@ -1,0 +1,36 @@
+# CI prueft nur, was ohne Jetson/GPU/Daten geht: Syntax, Logik-Tests,
+# Shellcheck. Echte Benchmarks (TensorRT, Gewichte, COCO) laufen auf dem Geraet.
+name: CI
+
+# Least privilege: GITHUB_TOKEN darf nur lesen.
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main, "feat/*"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+
+      - name: Python syntax check
+        run: python3 -m py_compile bench/parse.py bench/accuracy.py bench/train.py
+
+      - name: Unit tests (log parsing, accuracy helpers, results)
+        run: python3 -m unittest discover -s bench/tests -v
+
+      - name: Shellcheck
+        run: shellcheck bench/build_engines.sh bench/env_capture.sh bench/run_matrix.sh
